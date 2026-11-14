@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
+<!-- house standard 22: only the site gets the policy; the claude.ai artifact runs under its host's own -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://adervec.github.io; style-src 'self' 'unsafe-inline' https://adervec.github.io; img-src 'self' blob: data: https://adervec.github.io https://*.googleusercontent.com; connect-src 'self' https://adervec.github.io https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://archive.org https://*.archive.org https://ws.audioscrobbler.com https://api.listenbrainz.org; media-src blob: https://archive.org https://*.archive.org; frame-src https://accounts.google.com; font-src 'self' https://adervec.github.io; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#171310">
 <link rel="icon" href="icon-192.png">
@@ -417,8 +419,8 @@ body.gymon{overflow:hidden}
 <div id="gym" class="ui" hidden></div>
 <input type="file" id="impfile" accept=".json" hidden>
 <script id="db" type="application/json"></script>
-<script>window.PROSEQ="?v=cj-mwfv18ph"</script>
-<script src="db.js?v=cj-mwfv18ph"></script>
+<script>window.PROSEQ="?v=cj-mwgmjuh7"</script>
+<script src="db.js?v=cj-mwgmjuh7"></script>
 <script>
 "use strict";
 // Languages (house standard 20): English is written straight into the code through t(); font.js loads the

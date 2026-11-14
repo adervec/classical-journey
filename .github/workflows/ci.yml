@@ -7,6 +7,10 @@ on:
 
 # House standard: nothing reaches the live site unless the checks passed.
 # (Repo Settings -> Pages -> Source is "GitHub Actions".)
+# least privilege by default; the deploy and after-deploy jobs ask for what they need
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
