@@ -1,0 +1,16 @@
+{
+ "schema": 3,
+ "localStorage": [
+  "cj-*",
+  "cj.*",
+  "cm.*"
+ ],
+ "indexedDB": [
+  "cj.bak"
+ ],
+ "drive": [
+  "classical-journey-progress.json"
+ ],
+ "caches": [],
+ "export": "Progress > Sync & backup > Export progress"
+}

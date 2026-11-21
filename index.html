@@ -14,10 +14,13 @@
 <script src="https://adervec.github.io/font.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
+/* House standard 24: the colours come from the shared theme (font.js sets --t-* on <html>); the fallbacks are the
+   original look, which is the base theme "Gold" near enough, for where font.js cannot load. */
 :root{
-  --bg:#171310; --panel:#1e1915; --panel2:#251f19; --ink:#ece4d4; --mut:#a89a86;
-  --gold:#c9a233; --line:#332a22; --line2:#3a3128; --ground:#100e0c; --shadow:rgba(0,0,0,.5);
-  --ok:#8fae72; --star:#d4af4e; --blue:#8fb3d1; --red:#c05b5b;
+  color-scheme:var(--t-scheme,dark);
+  --bg:var(--t-bg,#171310); --panel:var(--t-surface,#1e1915); --panel2:var(--t-surface2,#251f19); --ink:var(--t-text,#ece4d4); --mut:var(--t-dim,#a89a86);
+  --gold:var(--t-accent,#c9a233); --line:var(--t-line,#332a22); --line2:var(--t-line,#3a3128); --ground:var(--t-bg,#100e0c); --shadow:rgba(0,0,0,.5);
+  --ok:var(--t-good,#8fae72); --star:var(--t-warn,#d4af4e); --blue:#8fb3d1; --red:var(--t-bad,#c05b5b); --on-gold:var(--t-on-accent,#1a1508);
 }
 *{box-sizing:border-box}
 html{scroll-padding-top:80px}
@@ -31,7 +34,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;pad
 .disp{font-family:'Bodoni MT',Didot,'Playfair Display',Georgia,serif;font-weight:500}
 .lbl{font-family:var(--app-font,'Segoe UI',system-ui,sans-serif);font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 
-header.top{position:sticky;top:0;z-index:20;background:rgba(23,19,16,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 .brand{font-family:'Bodoni MT',Didot,'Playfair Display',Georgia,serif;font-size:1.3rem;color:var(--ink);text-decoration:none;letter-spacing:.01em}
 .brand:hover{color:var(--gold)}
 nav.main{display:flex;gap:.85rem;margin-inline-start:auto;align-items:center;flex-wrap:wrap}
@@ -56,7 +59,7 @@ main{max-width:1180px;margin:0 auto;padding:1rem 1rem 4rem}
 .play-set fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 .8rem;padding:.5rem .8rem}.play-set legend{color:var(--gold);font-size:.8rem}.play-set .pk{display:inline-flex;gap:.3rem;align-items:center;margin:.2rem .9rem .2rem 0;font-size:.9rem}
 .chip.on{color:var(--bg);background:var(--gold);border-color:var(--gold)}
 select.chip{appearance:auto;cursor:pointer;color:var(--ink)}
-.gbtn{background:var(--gold);color:#1a1508;border-radius:99px;font:600 .82rem var(--app-font,'Segoe UI',system-ui,sans-serif);padding:.45rem 1rem}
+.gbtn{background:var(--gold);color:var(--on-gold);border-radius:99px;font:600 .82rem var(--app-font,'Segoe UI',system-ui,sans-serif);padding:.45rem 1rem}
 .gbtn:hover{filter:brightness(1.1)}
 .obtn{border:1px solid var(--line2);border-radius:99px;font:.78rem var(--app-font,'Segoe UI',system-ui,sans-serif);padding:.35rem .85rem;color:var(--ink);background:var(--panel);text-decoration:none;display:inline-flex;align-items:center;gap:.4rem}
 .obtn:hover{border-color:var(--gold)}
@@ -69,7 +72,7 @@ select.chip{appearance:auto;cursor:pointer;color:var(--ink)}
 /* ---- journey ---- */
 .howto{color:var(--mut);font-size:.95rem;max-width:64ch;border-inline-start:2px solid var(--line2);padding-inline-start:14px;margin:.4rem 0 1rem}
 .howto b{color:var(--ink)}
-#jbar{position:sticky;top:3.1rem;z-index:15;background:rgba(23,19,16,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -1rem;padding:0 1rem}
+#jbar{position:sticky;top:3.1rem;z-index:15;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -1rem;padding:0 1rem}
 .pfill{height:3px;background:var(--line);border-radius:2px;margin:8px 0 6px;overflow:hidden}
 .pfill i{display:block;height:100%;background:var(--gold);transition:width .4s}
 #jstats{font:12px var(--app-font,'Segoe UI',system-ui,sans-serif);color:var(--mut);letter-spacing:.03em;margin-bottom:6px}
@@ -100,7 +103,7 @@ select.chip{appearance:auto;cursor:pointer;color:var(--ink)}
 .composers{border-inline-start:1px solid var(--line);padding-inline-start:26px;display:flex;flex-direction:column;gap:24px;margin-top:24px}
 .comp{position:relative}
 .comp::before{content:"";position:absolute;left:-31px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--ac)}
-.comp.done::before{background:var(--gold);box-shadow:0 0 0 3px rgba(201,162,51,.25)}
+.comp.done::before{background:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
 .c-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .c-num{font:600 11px var(--app-font,'Segoe UI',system-ui,sans-serif);color:var(--mut);letter-spacing:.08em}
 .c-head h3{font-family:'Bodoni MT',Didot,'Playfair Display',Georgia,serif;font-weight:500;font-size:23px;margin:0}
@@ -123,7 +126,7 @@ select.chip{appearance:auto;cursor:pointer;color:var(--ink)}
 .more{border:1px dashed var(--line2);border-radius:999px;color:var(--mut);font:12px var(--app-font,'Segoe UI',system-ui,sans-serif);padding:5px 13px}
 .more:hover{border-color:var(--ac);color:var(--ink)}
 .flash{animation:flash 1.6s}
-@keyframes flash{0%,60%{background:rgba(201,162,51,.14);border-radius:8px}100%{background:none}}
+@keyframes flash{0%,60%{background:color-mix(in srgb,var(--gold) 14%,transparent);border-radius:8px}100%{background:none}}
 
 /* ---- catalog cards ---- */
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem;margin-top:1rem}
@@ -253,9 +256,9 @@ table.grid td.nw{white-space:nowrap;color:var(--mut)}
 #ttip .ts{font-family:var(--app-font,'Segoe UI',system-ui,sans-serif);font-size:.7rem;color:var(--mut);margin-top:.15rem}
 
 /* ---- player dock ---- */
-#dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(26,21,17,.97);backdrop-filter:blur(10px);border-top:1px solid var(--gold);padding:10px 16px 12px;font:14px var(--app-font,'Segoe UI',system-ui,sans-serif)}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--panel) 97%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--gold);padding:10px 16px 12px;font:14px var(--app-font,'Segoe UI',system-ui,sans-serif)}
 .d-main{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1000px;margin:0 auto}
-#d-play{width:42px;height:42px;flex:none;border-radius:50%;background:var(--gold);color:#1a1508;font-size:16px}
+#d-play{width:42px;height:42px;flex:none;border-radius:50%;background:var(--gold);color:var(--on-gold);font-size:16px}
 #d-play:hover{filter:brightness(1.1)}
 .d-info{min-width:150px;flex:1}
 #d-title{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
@@ -318,7 +321,7 @@ details.howto summary{cursor:pointer;color:var(--gold);font-family:var(--app-fon
   .brand{font-size:1.05rem;white-space:nowrap}
   #sync{display:none}
   nav.main a{display:none}
-  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(23,19,16,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--bg) 97%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
   .tabs a{flex:1;text-align:center;text-decoration:none;color:var(--mut);font-size:.68rem;padding:.35rem 0 .45rem;line-height:1.2}
   .tabs a i{display:block;font-style:normal;font-size:1.15rem}
   .tabs a.on{color:var(--gold)}
@@ -363,8 +366,8 @@ details.howto summary{cursor:pointer;color:var(--gold);font-family:var(--app-fon
 .qz{max-width:34rem;margin:0 auto;text-align:center}
 .qz .q-opts{display:grid;gap:.6rem;margin:1rem 0}
 .qz .q-opts button{min-height:56px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--ink);font-size:1rem}
-.qz .q-opts button.ok{background:#2f5a35;border-color:#4c8a55}
-.qz .q-opts button.bad{background:#5a2f2f;border-color:#8a4c4c}
+.qz .q-opts button.ok{background:color-mix(in srgb,var(--ok) 35%,var(--bg));border-color:var(--ok)}
+.qz .q-opts button.bad{background:color-mix(in srgb,var(--red) 35%,var(--bg));border-color:var(--red)}
 .qz .q-ans{font:600 1.15rem Georgia,serif;margin:.6rem 0}
 .rv-card{border:1px solid var(--gold);border-radius:16px;padding:1.2rem;background:var(--panel);margin:1rem 0}
 .rv-card h2{margin:.2rem 0 1rem}
@@ -384,12 +387,12 @@ body.gymon{overflow:hidden}
 .g-st{color:var(--mut);font-size:13px;margin-top:6px;min-height:1.2em}
 .g-ctl{display:flex;justify-content:center;gap:18px;align-items:center}
 .g-ctl button{width:72px;height:72px;border-radius:50%;border:1px solid var(--line2);color:var(--ink);font-size:26px;background:var(--panel)}
-.g-ctl .g-play{width:96px;height:96px;background:var(--gold);color:#1a1508;font-size:34px;border:0}
+.g-ctl .g-play{width:96px;height:96px;background:var(--gold);color:var(--on-gold);font-size:34px;border:0}
 .g-skip,.g-marks button,.g-start button,.g-pop button{min-height:62px;border-radius:14px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font-size:15px}
 .g-skip{font-size:18px}
 .g-marks,.g-pop{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .g-pop{grid-template-columns:1fr 1fr}
-.g-marks button.on{background:var(--gold);color:#1a1508;border-color:var(--gold)}
+.g-marks button.on{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
 .g-stars{display:flex}
 .g-stars button{flex:1;font-size:34px;color:var(--line2);padding:4px 0}
 .g-stars button.on{color:var(--gold)}
@@ -419,8 +422,8 @@ body.gymon{overflow:hidden}
 <div id="gym" class="ui" hidden></div>
 <input type="file" id="impfile" accept=".json" hidden>
 <script id="db" type="application/json"></script>
-<script>window.PROSEQ="?v=cj-mwgmjuh7"</script>
-<script src="db.js?v=cj-mwgmjuh7"></script>
+<script>window.PROSEQ="?v=cj-mwpwfrzl"</script>
+<script src="db.js?v=cj-mwpwfrzl"></script>
 <script>
 "use strict";
 // Languages (house standard 20): English is written straight into the code through t(); font.js loads the
@@ -546,20 +549,15 @@ const wants = id => { const r = rec(id); return !!r.w && !r.s; };   // on the li
 function toggleWant(id){ setRec(id, {w: rec(id).w ? 0 : Date.now()}); }
 function markHeard(id){   // a play or an outbound listen click: at least "Heard", one more play, a log line
   const r = rec(id);
-  ST.log.push({id, ts:Date.now()}); if(ST.log.length>400) ST.log = ST.log.slice(-400);
+  const ts = Date.now();
+  ST.log.push({id, ts}); if(ST.log.length>400) ST.log = ST.log.slice(-400);
   setRec(id, {s:Math.max(r.s,1), p:(r.p||0)+1, h:r.h||Date.now()});
-  portalActivity(byId[id]);
+  portalActivity(byId[id], ts);
 }
-// The maker's app portal keeps a character sheet from what its apps report. A piece takes
-// about as long as it takes; amount is in units of ten minutes, capped so an hour-long
-// symphony does not swamp a week of listening.
-function portalActivity(w){
-  try{
-    const mins = Math.min(60, (w && w.mins) || 10);
-    const k = "portal-activity", a = JSON.parse(localStorage.getItem(k)||"[]");
-    a.push([Math.round(Date.now()/1000), "classical-journey", "listen", Math.max(0.5, mins/10)]);
-    localStorage.setItem(k, JSON.stringify(a.slice(-2000)));
-  }catch(e){}
+// House standard 25: one ledger row per finished listen, for the hub's habits and character sheet. A piece takes
+// about as long as it takes, capped so an hour-long symphony does not swamp a week of listening.
+function portalActivity(w, ts){
+  try{ if(w && window.appFont && appFont.logSession) appFont.logSession({kind:"listen", minutes:Math.min(60, w.mins || 10), id:w.id + "@" + ts, at:ts}); }catch(e){}
 }
 const isHeard = id => rec(id).s>0;
 const compHeard = c => (compWorks[c.id]||[]).some(w => isHeard(w.id));
@@ -1826,6 +1824,7 @@ function progressView(){
   </div>
   <div class="legend"><i style="background:var(--star)"></i>${t("loved")} <i style="background:var(--gold);opacity:.55"></i>${t("heard or studied")}</div>
   <div class="pblock ui" style="margin-top:1.5rem"><h3>${t("Font")}</h3>
+    <app-theme-picker></app-theme-picker>
     <app-font-picker></app-font-picker>
     <p class="sub" style="margin:.4rem 0 0">${t("Applies to every app by this maker on this device.")}</p>
   </div>
@@ -2449,6 +2448,7 @@ function route(){
   if(h!=="#/tree") requestAnimationFrame(() => scrollTo(0, back ? SCROLL[h] : 0));
 }
 window.addEventListener("hashchange", () => { if(BOOTED) route(); });
+document.addEventListener("app-theme-change", () => { if(BOOTED && location.hash==="#/tree") route(); });
 document.addEventListener("keydown", e => {
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openSearch(); return; }
   if(e.target.tagName==="TEXTAREA" || e.target.tagName==="INPUT" || e.target.tagName==="SELECT") { if(e.key==="Escape"){ const d = $("#dlg"); if(d) d.remove(); } return; }
@@ -2469,15 +2469,6 @@ document.addEventListener("keydown", e => {
   if(e.key==="ArrowRight" && chrono[i+1]) location.hash = "#/w/"+chrono[i+1].id;
 });
 let BOOTED = false;
-// Let the maker's app portal know (same-origin localStorage) that this app is installed.
-try{
-  const DM = ["standalone","minimal-ui","fullscreen","window-controls-overlay"];
-  if(navigator.standalone || DM.some(m => matchMedia("(display-mode: "+m+")").matches)){
-    const k = "portal-installed", reg = JSON.parse(localStorage.getItem(k)||"{}");
-    reg["classical-journey"] = Date.now();
-    localStorage.setItem(k, JSON.stringify(reg));
-  }
-}catch(e){}
 Promise.race([(window.appFont && appFont.ready) || Promise.resolve(), new Promise(r => setTimeout(r, 4000))]).then(() => {
   localize(); BOOTED = true; route();
   bkInit(); cwInit();

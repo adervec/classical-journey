@@ -1,5 +1,11 @@
 [
  {
+  "date": "2026-11-20",
+  "items": [
+   "Colour themes: pick one under Theme on the Progress page (System, Light, Dark, Midnight, Slate, Ocean, Forest, Ember, Gold, Synthwave, Terminal, Paper, Pastel, Mono, High contrast). The app now follows your device's light or dark setting until you choose; Gold is the look it had before."
+  ]
+ },
+ {
   "date": "2026-11-13",
   "items": [
    "The Classical Journey now speaks 17 languages. Pick yours under the font choice on the Progress page. Everything except English is machine translated and unchecked, so it may be wrong in places; the write-ups about the music, and the spoken notes in Autoplay, stay in English for now."
