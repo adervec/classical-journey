@@ -1,5 +1,15 @@
 [
  {
+  "date": "2026-11-28",
+  "items": [
+   "Something new (under More): one tap opens and plays a random work you have not heard, from one of the genres you know least. The address ending #/new does the same, so you can bookmark it.",
+   "Cloud sync is safer: each device now reads and merges before it saves, so an old phone session can no longer replace newer listening from another device, and clearing a mark or a rating now carries across devices too.",
+   "Sync through a folder on your computer has been retired. If you used it, turn on cloud sync under Sync & backup on each device; your progress on this device is kept and merged in. The folder still works as a backup folder for snapshots.",
+   "The morning brief now goes through the AI cowork panel on the Progress page instead of a folder you pick.",
+   "Dates are shown year first (2026-11-28) unless you choose Regional under the font choice."
+  ]
+ },
+ {
   "date": "2026-11-20",
   "items": [
    "Colour themes: pick one under Theme on the Progress page (System, Light, Dark, Midnight, Slate, Ocean, Forest, Ember, Gold, Synthwave, Terminal, Paper, Pastel, Mono, High contrast). The app now follows your device's light or dark setting until you choose; Gold is the look it had before."
