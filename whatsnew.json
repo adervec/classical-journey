@@ -1,5 +1,13 @@
 [
  {
+  "date": "2026-12-25",
+  "items": [
+   "Autoplay now reads every section of a work's notes before it plays (the world it comes from, listen closer, reception, how to listen). Choose less under Autoplay, Narration.",
+   "Autoplay can open pieces that have no free recording in a Spotify window: one window, reused for each piece, closed again when the piece's length is up or when you close it. Turn it on under Autoplay.",
+   "Pop-up windows no longer pile up for Spotify. YouTube windows still cannot be reused or closed by the app, because YouTube cuts them off from the page that opened them."
+  ]
+ },
+ {
   "date": "2026-11-28",
   "items": [
    "Something new (under More): one tap opens and plays a random work you have not heard, from one of the genres you know least. The address ending #/new does the same, so you can bookmark it.",

@@ -422,8 +422,8 @@ body.gymon{overflow:hidden}
 <div id="gym" class="ui" hidden></div>
 <input type="file" id="impfile" accept=".json" hidden>
 <script id="db" type="application/json"></script>
-<script>window.PROSEQ="?v=cj-mx1909fk"</script>
-<script src="db.js?v=cj-mx1909fk"></script>
+<script>window.PROSEQ="?v=cj-my3vt3s9"</script>
+<script src="db.js?v=cj-my3vt3s9"></script>
 <script>
 "use strict";
 // Languages (house standard 20): English is written straight into the code through t(); font.js loads the
@@ -1588,8 +1588,9 @@ function composerView(id){
 /* ---------- Autoplay: a hands-free run through a journey, marking each piece as it plays ---------- */
 // Settings per device (cj-play). Rides the normal player: each piece is marked Heard when its recording starts;
 // "taste" mode moves on after N minutes so a long journey keeps moving.
-const PLAY0 = {j:"classical", st:"unheard", sig:"", order:"journey", pace:"whole", mins:5, say:"notes", theory:true, last:""};
+const PLAY0 = {j:"classical", st:"unheard", sig:"", order:"journey", pace:"whole", mins:5, say:"full", pop:"skip", theory:true, last:"", v:1};
 let PS = (() => { try{ return Object.assign({}, PLAY0, JSON.parse(localStorage.getItem("cj-play")||"{}")); }catch(e){ return Object.assign({}, PLAY0); } })();
+if(!PS.v){ PS.v = 1; if(PS.say==="notes") PS.say = "full"; }   // once: autoplay now reads every section unless told otherwise
 const psave = () => { try{ localStorage.setItem("cj-play", JSON.stringify(PS)); }catch(e){} };
 function autoQueue(){
   let ws = PS.j==="classical" ? journey : PS.j==="landmarks" ? chrono.filter(w => w.sig===3) : PS.j==="all" ? chrono : chrono.filter(w => w.tradition===PS.j);
@@ -1642,7 +1643,7 @@ function narration(w, theoryOnly){
   if(PS.say!=="brief" && c && (!prev || prev.composer!==w.composer)) out.push(c.name + (c.life ? ", " + c.life.replace(/–/g, " to ") : "") + ".", c.bio);
   out.push("Now: " + w.title + ", by " + by + (w.year ? ", " + w.year : "") + ".");
   if(PS.say!=="brief") out.push(w.about);
-  if(PS.say==="full") out.push(w.context, w.enjoy);
+  if(PS.say==="full") [["The world it comes from", w.context], ["Listen closer", w.hidden], ["Reception and debate", w.crit], ["How to listen", w.enjoy]].forEach(([h, x]) => { if(x) out.push(h + ".", x); });
   P.prevW = w;
   return out.filter(Boolean).flatMap(sentences);
 }
@@ -1655,8 +1656,10 @@ function playView(){
     <fieldset><legend>${t("Which works")}</legend>${radio("st","unheard",t("Not heard yet"))}${radio("st","loved",t("Loved — re-listen"))}${radio("st","all",t("Everything"))}<br>${radio("sig","",t("Any significance"))}${radio("sig","2",t("◆◆ Major and up"))}${radio("sig","3",t("◆◆◆ Landmarks only"))}</fieldset>
     <fieldset><legend>${t("Order")}</legend>${radio("order","journey",t("Journey order"))}${radio("order","sig",t("Most significant first"))}${radio("order","random",t("Shuffle"))}</fieldset>
     <fieldset><legend>${t("Pace")}</legend>${radio("pace","whole",t("Whole piece"))}${radio("pace","taste",t("A taste of each:"))} <label class="pk"><input type="range" min="1" max="20" id="pmins" value="${PS.mins}"> <span id="pmv">${PS.mins}</span> ${t("min")}</label>
-      <p class="sd-p">${t("Pieces with no free recording are skipped after 10 s and stay unheard.")}</p></fieldset>
-    <fieldset><legend>${t("Narration — spoken before each piece")}</legend>${SS ? `${radio("say","off",t("Off"))}${radio("say","brief",t("Just the title"))}${radio("say","notes",t("Title, composer and the notes"))}${radio("say","full",t("Everything: era, composer, notes, context, what to listen for"))}<br>
+</fieldset>
+    <fieldset><legend>${t("When a piece has no free recording")}</legend>${radio("pop","skip",t("Skip it after 10 s — it stays unheard"))}<br>${radio("pop","spotify",t("Open it in a Spotify window, close the window when the piece is over, and move on"))}
+      <p class="sd-p">${t("One window, reused for every piece. Spotify needs a tap to start playing; the window closes after the piece's length, or close it yourself to move on sooner. Allow pop-ups for this site, or the browser will ask for a tap each time. YouTube can't be driven this way: it cuts its window off from the app, so the app can neither reuse nor close it.")}</p></fieldset>
+    <fieldset><legend>${t("Narration — spoken before each piece")}</legend>${SS ? `${radio("say","off",t("Off"))}${radio("say","brief",t("Just the title"))}${radio("say","notes",t("Title, composer and the notes"))}${radio("say","full",t("Everything: era, composer and every section of the notes"))}<br>
       <label class="pk"><input type="checkbox" id="pth"${PS.theory ? " checked" : ""}> ${t("Theory stops — read the next one for that era and genre, then mark it done")}</label><br>
       <label class="pk">${t("Voice")} <select id="pvoice"><option value="">${t("Default")}</option></select></label><label class="pk">${t("Speed")} <input type="range" min="0.7" max="1.6" step="0.1" id="prate" value="${PS.rate||1}"> <span id="prv">${FMT.number(PS.rate||1, {max:1})}</span>×</label>` : t("This browser can't speak.")}</fieldset>
     <div class="sd-row"><button class="gbtn" id="pgo"${n ? "" : " disabled"}>${t.n("▶ Play {n} work", "▶ Play {n} works", n)}</button>${resumable ? `<button class="obtn" id="pres">${t("Resume at “{title}”", {title: esc(byId[PS.last].title)})}</button>` : ""}<a class="obtn" href="#/gym">${t("⛶ Gym mode")}</a></div>
@@ -2192,14 +2195,35 @@ function enqueue(ids){
   UQ.push(...ids); saveUQ();
   status(idle ? (ids.length ? t.n('Playing — {n} more up next.', 'Playing — {n} more up next.', ids.length) : "") : t('Added to Up next ({n}).', {n: UQ.length}));
 }
-function popListen(url){   // one named, reused window so the music keeps going while the catalogue is browsed
-  const pw = window.open(url, "cj-listen", "popup,width=560,height=720");
-  if(pw) pw.focus(); else window.open(url, "_blank", "noopener");
+// One listening window, reused. Spotify stays ours to reuse and close; YouTube cuts the window off from this page
+// (Cross-Origin-Opener-Policy), so a YouTube window reads as closed at once and the next one cannot replace it.
+let PW = null;
+function popListen(url, quiet){
+  if(PW && !PW.closed){ try{ PW.location.href = url; }catch(e){ PW = null; } }
+  if(!PW || PW.closed) PW = window.open(url, "cj-listen", "popup,width=560,height=720");
+  if(PW && !quiet) PW.focus();
+  return PW;
+}
+function popClose(){ clearInterval(P.pwt); if(PW && !PW.closed) PW.close(); PW = null; }
+// Autoplay with "open in Spotify": the window stays for the piece's length (the app cannot hear another site), then the queue moves on.
+function popAuto(w, gen){
+  const pw = popListen(LINKS(w)[1][1], true); if(!pw) return false;   // blocked: the browser wants a tap
+  const t0 = Date.now(), secs = Math.min(P.cap || 1e9, (w.mins || 10) * 60);
+  clearInterval(P.pwt);
+  P.pwt = setInterval(() => {
+    if(gen!==P.gen) return clearInterval(P.pwt);
+    const el = (Date.now() - t0) / 1000;
+    if(!pw.closed && el < secs) return;
+    clearInterval(P.pwt);
+    if(el >= Math.min(60, secs)){ markHeard(w.id); refreshChip(w.id); refreshTracker(w.id); }   // ponytail: "heard" = the window stayed open a minute; the app cannot tell whether it played
+    if(hasNext()) nextQueue(); else { popClose(); status(t("End of the queue — pick another stop on the timeline.")); }
+  }, 1000);
+  return true;
 }
 async function loadWork(id){
   const w = byId[id]; if(!w) return;
   dockShow();
-  clearTimeout(P.sk);   // a manual skip cancels the no-stream countdown
+  clearTimeout(P.sk); clearInterval(P.pwt);   // a manual skip cancels the no-stream countdown and the pop-up watch
   P.cur = {w, itemTitle:""}; P.tracks = []; P.ti = -1; P.stopAfter = false; P.wsec = 0;
   const gen = P.gen = (P.gen||0) + 1; if(SS) SS.cancel(); P.audio.pause();
   if(P.auto){ PS.last = id; psave(); }
@@ -2212,17 +2236,21 @@ async function loadWork(id){
     const it = await resolveWork(w);
     if(gen!==P.gen) return;   // skipped while it was being looked up
     // a piece with no free stream still gets its theory stop, not its notes
-    if(P.auto && PS.say!=="off" && SS){ if(!proseReady(w)) await loadProse(w.pc).then(() => proseReady(w), () => {}); await speak(narration(w, !it), gen); if(gen!==P.gen) return; }
+    if(P.auto && PS.say!=="off" && SS){ if(!proseReady(w)) await loadProse(w.pc).then(() => proseReady(w), () => {}); await speak(narration(w, !it && PS.pop!=="spotify"), gen); if(gen!==P.gen) return; }
     if(!it){   // no free stream: offer a pop-up on YouTube / Spotify (needs the click — browsers block unprompted pop-ups)
       $("#d-sub").textContent = cname(w);
       const more = hasNext(), L = LINKS(w), st = $("#d-status");
       st.hidden = false;
       st.innerHTML = `${t('No free stream for this one.')} <button class="obtn" data-pop="0">${t('▶ YouTube pop-up')}</button> <button class="obtn" data-pop="1">${t('▶ Spotify pop-up')}</button>${more ? ` <span id="d-skip">${t('· skipping ahead in 10 s')}</span>` : ""}`;
-      P.sk = more ? setTimeout(nextQueue, 10000) : 0;
+      const opened = P.auto && PS.pop==="spotify" && popAuto(w, gen);
+      if(opened){ const sk = $("#d-skip"); if(sk) sk.textContent = t("· open in the Spotify window — close it to move on"); }
+      else if(P.auto && PS.pop==="spotify" && more) $("#d-skip").textContent = t("· the browser blocked the window (allow pop-ups for this site) — skipping ahead in 10 s");
+      P.sk = more && !opened ? setTimeout(nextQueue, 10000) : 0;
       gymRender();
-      st.querySelectorAll("[data-pop]").forEach(b => b.onclick = () => { clearTimeout(P.sk); popListen(L[+b.dataset.pop][1]); markHeard(id); refreshChip(id); refreshTracker(id);
-        status(t('Playing in the pop-up window — it stays open while you browse; the next pop-up reuses it.')); });
+      st.querySelectorAll("[data-pop]").forEach(b => b.onclick = () => { clearTimeout(P.sk); clearInterval(P.pwt); popListen(L[+b.dataset.pop][1]); markHeard(id); refreshChip(id); refreshTracker(id);
+        status(+b.dataset.pop ? t('Playing in the pop-up window — it stays open while you browse; the next pop-up reuses it.') : t('Opened in a YouTube window. YouTube does not let the app reuse or close it, so close it yourself when you are done.')); });
       return; }
+    popClose();   // the app plays this one itself
     P.cur.itemTitle = it.title; P.tracks = it.tracks;
     markHeard(id); refreshChip(id); refreshTracker(id);
     if(it.tracks.length>1){ $("#d-tracks").hidden = false; $("#d-list").innerHTML = it.tracks.map(t => `<li>${esc(t.name)}</li>`).join(""); }
