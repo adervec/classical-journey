@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <!-- house standard 22: only the site gets the policy; the claude.ai artifact runs under its host's own -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://adervec.github.io; style-src 'self' 'unsafe-inline' https://adervec.github.io; img-src 'self' blob: data: https://adervec.github.io https://*.googleusercontent.com; connect-src 'self' https://adervec.github.io https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://archive.org https://*.archive.org https://ws.audioscrobbler.com https://api.listenbrainz.org; media-src blob: https://archive.org https://*.archive.org; frame-src https://accounts.google.com; font-src 'self' https://adervec.github.io; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://adervec.github.io; style-src 'self' 'unsafe-inline' https://adervec.github.io; img-src 'self' blob: data: https://adervec.github.io https://*.googleusercontent.com; connect-src 'self' https://adervec.github.io https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://archive.org https://*.archive.org https://ws.audioscrobbler.com https://api.listenbrainz.org; media-src blob: https://archive.org https://*.archive.org; frame-src https://accounts.google.com https://www.youtube-nocookie.com; font-src 'self' https://adervec.github.io; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#171310">
 <link rel="icon" href="icon-192.png">
@@ -273,6 +273,8 @@ table.grid td.nw{white-space:nowrap;color:var(--mut)}
 #d-yt:hover{border-color:var(--gold);color:var(--ink)}
 #d-close{color:var(--mut);font-size:16px}
 #d-close:hover{color:var(--ink)}
+#d-ytbox{max-width:1000px;margin:8px auto 0}
+#d-ytbox iframe{display:block;width:100%;max-width:320px;aspect-ratio:16/9;border:0;border-radius:6px}
 #d-status{max-width:1000px;margin:6px auto 0;color:var(--gold);font-size:12.5px}
 #d-tracks{max-width:1000px;margin:4px auto 0}
 #d-tracks summary{cursor:pointer;color:var(--mut);font-size:12px}
@@ -415,6 +417,7 @@ body.gymon{overflow:hidden}
     <a id="d-yt" href="#" target="_blank" rel="noopener">YT ↗</a>
     <button id="d-close" title="Close player" data-t-attr="title">✕</button>
   </div>
+  <div id="d-ytbox" hidden></div>
   <div id="d-status" hidden></div>
   <details id="d-tracks" hidden><summary data-t>Tracks in this recording</summary><ol id="d-list"></ol></details>
   <details id="d-upnext" hidden><summary data-t>Up next</summary><ol id="d-uq"></ol><button class="obtn" id="d-uqclear" data-t>Clear queue</button></details>
@@ -422,8 +425,8 @@ body.gymon{overflow:hidden}
 <div id="gym" class="ui" hidden></div>
 <input type="file" id="impfile" accept=".json" hidden>
 <script id="db" type="application/json"></script>
-<script>window.PROSEQ="?v=cj-my50c6s5"</script>
-<script src="db.js?v=cj-my50c6s5"></script>
+<script>window.PROSEQ="?v=cj-mycnoor8"</script>
+<script src="db.js?v=cj-mycnoor8"></script>
 <script>
 "use strict";
 // Languages (house standard 20): English is written straight into the code through t(); font.js loads the
@@ -526,8 +529,12 @@ function mergeInto(dst, src, all){   // never loses a mark; `all` (sync) keeps w
     c.p = Math.max(c.p||0, x.p||0);
     dst.works[id] = c;
   }
-  // ponytail: lessons are a union (earliest time wins); un-learning a lesson does not travel between devices
-  for(const [k,v] of Object.entries(src.lessons||{})) dst.lessons[k] = k in dst.lessons ? Math.min(dst.lessons[k]||0, N(v)) : N(v);
+  // lessons are a union (earliest time wins), except those un-marked since: unl holds when, so an un-mark travels too
+  const unl = dst.unl || {}; for(const [k,v] of Object.entries(src.unl||{})) unl[k] = Math.max(unl[k]||0, N(v));
+  if(Object.keys(unl).length) dst.unl = unl;
+  const learned = (k,v) => !(k in unl) || v > unl[k];
+  for(const k of Object.keys(dst.lessons)) if(!learned(k, dst.lessons[k])) delete dst.lessons[k];
+  for(const [k,v] of Object.entries(src.lessons||{})) if(learned(k, N(v))) dst.lessons[k] = k in dst.lessons ? Math.min(dst.lessons[k]||0, N(v)) : N(v);
   dst.sec = Math.max(dst.sec||0, N(src.sec));
   // smaller value wins a tie, so two devices that picked offline still converge on the same answer
   const q = src.quiz && typeof src.quiz === "object" ? {n:N(src.quiz.n), ok:N(src.quiz.ok)} : null;
@@ -1658,6 +1665,7 @@ function playView(){
     <fieldset><legend>${t("Pace")}</legend>${radio("pace","whole",t("Whole piece"))}${radio("pace","taste",t("A taste of each:"))} <label class="pk"><input type="range" min="1" max="20" id="pmins" value="${PS.mins}"> <span id="pmv">${PS.mins}</span> ${t("min")}</label>
 </fieldset>
     <fieldset><legend>${t("When a piece has no free recording")}</legend>${radio("pop","skip",t("Skip it after 10 s — it stays unheard"))}<br>${radio("pop","spotify",t("Open it in a Spotify window, close the window when the piece is over, and move on"))}
+      <p class="sd-p">${t("Pieces the app knows a YouTube video for play inside the app and move on when the video ends (YouTube then sees what you play). This choice covers the rest.")}</p>
       <p class="sd-p">${t("One window, reused for every piece. Spotify needs a tap to start playing; the window closes after the piece's length, or close it yourself to move on sooner. Allow pop-ups for this site, or the browser will ask for a tap each time. YouTube can't be driven this way: it cuts its window off from the app, so the app can neither reuse nor close it.")}</p></fieldset>
     <fieldset><legend>${t("Narration — spoken before each piece")}</legend>${SS ? `${radio("say","off",t("Off"))}${radio("say","brief",t("Just the title"))}${radio("say","notes",t("Title, composer and the notes"))}${radio("say","full",t("Everything: era, composer and every section of the notes"))}<br>
       <label class="pk"><input type="checkbox" id="pth"${PS.theory ? " checked" : ""}> ${t("Theory stops — read the next one for that era and genre, then mark it done")}</label><br>
@@ -2104,7 +2112,7 @@ function tableView(){
 
 /* ============ player: live Internet Archive resolution, multi-server failover ============ */
 const IACACHE = (() => { try{ return JSON.parse(localStorage.getItem("cj.ia")||"{}"); }catch(e){ return {}; } })();
-const P = {queue:[], qi:-1, tracks:[], ti:-1, cur:null, lt:null, dirty:false, audio:new Audio()};
+const P = {queue:[], qi:-1, tracks:[], ti:-1, cur:null, lt:null, dirty:false, audio:new Audio(), yt:null, ytBad:{}};
 P.audio.preload = "none";
 function status(msg){ const el = $("#d-status"); el.hidden = !msg; el.textContent = msg||""; gymRender(); }
 async function iaQuery(qs, fulltext){
@@ -2223,7 +2231,7 @@ function popAuto(w, gen){
 async function loadWork(id){
   const w = byId[id]; if(!w) return;
   dockShow();
-  clearTimeout(P.sk); clearInterval(P.pwt);   // a manual skip cancels the no-stream countdown and the pop-up watch
+  clearTimeout(P.sk); clearInterval(P.pwt); ytStop();   // a manual skip cancels the no-stream countdown and the pop-up watch
   P.cur = {w, itemTitle:""}; P.tracks = []; P.ti = -1; P.stopAfter = false; P.wsec = 0;
   const gen = P.gen = (P.gen||0) + 1; if(SS) SS.cancel(); P.audio.pause();
   if(P.auto){ PS.last = id; psave(); }
@@ -2236,20 +2244,8 @@ async function loadWork(id){
     const it = await resolveWork(w);
     if(gen!==P.gen) return;   // skipped while it was being looked up
     // a piece with no free stream still gets its theory stop, not its notes
-    if(P.auto && PS.say!=="off" && SS){ if(!proseReady(w)) await loadProse(w.pc).then(() => proseReady(w), () => {}); await speak(narration(w, !it && PS.pop!=="spotify"), gen); if(gen!==P.gen) return; }
-    if(!it){   // no free stream: offer a pop-up on YouTube / Spotify (needs the click — browsers block unprompted pop-ups)
-      $("#d-sub").textContent = cname(w);
-      const more = hasNext(), L = LINKS(w), st = $("#d-status");
-      st.hidden = false;
-      st.innerHTML = `${t('No free stream for this one.')} <button class="obtn" data-pop="0">${t('▶ YouTube pop-up')}</button> <button class="obtn" data-pop="1">${t('▶ Spotify pop-up')}</button>${more ? ` <span id="d-skip">${t('· skipping ahead in 10 s')}</span>` : ""}`;
-      const opened = P.auto && PS.pop==="spotify" && popAuto(w, gen);
-      if(opened){ const sk = $("#d-skip"); if(sk) sk.textContent = t("· open in the Spotify window — close it to move on"); }
-      else if(P.auto && PS.pop==="spotify" && more) $("#d-skip").textContent = t("· the browser blocked the window (allow pop-ups for this site) — skipping ahead in 10 s");
-      P.sk = more && !opened ? setTimeout(nextQueue, 10000) : 0;
-      gymRender();
-      st.querySelectorAll("[data-pop]").forEach(b => b.onclick = () => { clearTimeout(P.sk); clearInterval(P.pwt); popListen(L[+b.dataset.pop][1]); markHeard(id); refreshChip(id); refreshTracker(id);
-        status(+b.dataset.pop ? t('Playing in the pop-up window — it stays open while you browse; the next pop-up reuses it.') : t('Opened in a YouTube window. YouTube does not let the app reuse or close it, so close it yourself when you are done.')); });
-      return; }
+    if(P.auto && PS.say!=="off" && SS){ if(!proseReady(w)) await loadProse(w.pc).then(() => proseReady(w), () => {}); await speak(narration(w, !it && !(SITE && w.yt) && PS.pop!=="spotify"), gen); if(gen!==P.gen) return; }
+    if(!it){ if(!(SITE && w.yt && !P.ytBad[id])) return noStream(w, gen); popClose(); return ytPlay(w, gen); }
     popClose();   // the app plays this one itself
     P.cur.itemTitle = it.title; P.tracks = it.tracks;
     markHeard(id); refreshChip(id); refreshTracker(id);
@@ -2262,6 +2258,49 @@ async function loadWork(id){
     loadTrack(bs>=0.4 ? bi : 0);
   }catch(e){ status(t("Couldn't reach the Internet Archive from here — use the links on the work's page to listen.")); $("#d-sub").textContent = cname(w); }
 }
+function noStream(w, gen){   // no free stream: offer a pop-up on YouTube / Spotify (needs the click — browsers block unprompted pop-ups)
+      const id = w.id;
+      $("#d-sub").textContent = cname(w);
+      const more = hasNext(), L = LINKS(w), st = $("#d-status");
+      st.hidden = false;
+      st.innerHTML = `${t('No free stream for this one.')} <button class="obtn" data-pop="0">${t('▶ YouTube pop-up')}</button> <button class="obtn" data-pop="1">${t('▶ Spotify pop-up')}</button>${more ? ` <span id="d-skip">${t('· skipping ahead in 10 s')}</span>` : ""}`;
+      const opened = P.auto && PS.pop==="spotify" && popAuto(w, gen);
+      if(opened){ const sk = $("#d-skip"); if(sk) sk.textContent = t("· open in the Spotify window — close it to move on"); }
+      else if(P.auto && PS.pop==="spotify" && more) $("#d-skip").textContent = t("· the browser blocked the window (allow pop-ups for this site) — skipping ahead in 10 s");
+      P.sk = more && !opened ? setTimeout(nextQueue, 10000) : 0;
+      gymRender();
+      st.querySelectorAll("[data-pop]").forEach(b => b.onclick = () => { clearTimeout(P.sk); clearInterval(P.pwt); popListen(L[+b.dataset.pop][1]); markHeard(id); refreshChip(id); refreshTracker(id);
+        status(+b.dataset.pop ? t('Playing in the pop-up window — it stays open while you browse; the next pop-up reuses it.') : t('Opened in a YouTube window. YouTube does not let the app reuse or close it, so close it yourself when you are done.')); });
+}
+// A piece with no free recording plays from YouTube inside the dock when the catalogue knows a video for it
+// (data/yt.json, looked up once by yt_ids.js). The player reports its state by postMessage, so the queue moves
+// on when the video really ends. No YouTube script is loaded; the frame is the only third-party piece.
+const YTO = "https://www.youtube-nocookie.com";
+const ytCmd = (func, args) => P.yt && P.yt.f.contentWindow.postMessage(JSON.stringify({event:"command", func, args: args||[], id:1, channel:"widget"}), YTO);
+function ytStop(){ clearTimeout(P.ycap); const b = $("#d-ytbox"); b.hidden = true; b.textContent = ""; P.yt = null; }
+function ytPlay(w, gen){
+  const f = document.createElement("iframe");
+  f.src = YTO + "/embed/" + enc(w.yt) + "?autoplay=1&enablejsapi=1&playsinline=1&rel=0&origin=" + enc(location.origin);
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.title = w.title;
+  f.onload = () => { f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', YTO); ytCmd("addEventListener", ["onStateChange"]); ytCmd("addEventListener", ["onError"]); };
+  const b = $("#d-ytbox"); b.textContent = ""; b.append(f); b.hidden = false;
+  P.yt = {f, w, gen, st:-1, heard:false};
+  $("#d-sub").textContent = cname(w) + " · YouTube"; status(""); gymRender();
+}
+addEventListener("message", e => {
+  const y = P.yt; if(!y || e.source !== y.f.contentWindow || e.origin !== YTO || typeof e.data !== "string") return;
+  let d; try{ d = JSON.parse(e.data); }catch(x){ return; }
+  if(!d || typeof d !== "object") return;
+  if(d.event==="onError"){ P.ytBad[y.w.id] = 1; ytStop(); return noStream(y.w, y.gen); }   // removed, or its owner does not allow playing it outside YouTube
+  const st = d.event==="onStateChange" ? d.info : d.info && typeof d.info === "object" ? d.info.playerState : undefined;
+  if(typeof st !== "number" || st === y.st) return;
+  y.st = st; $("#d-play").textContent = st===1 ? "⏸" : "▶";
+  if(st===1 && !y.heard){ y.heard = true; markHeard(y.w.id); refreshChip(y.w.id); refreshTracker(y.w.id);
+    if(P.cap) P.ycap = setTimeout(() => { if(P.yt === y) nextQueue(); }, P.cap*1000); }   // ponytail: "a taste" counts from the first play, pauses included
+  if(st===0){ if(hasNext()) nextQueue(); else { ytStop(); status(t("End of the queue — pick another stop on the timeline.")); } }
+  gymRender();
+});
+const togglePlay = () => { if(P.yt) ytCmd(P.yt.st===1 ? "pauseVideo" : "playVideo"); else P.audio.paused ? P.audio.play().catch(()=>{}) : P.audio.pause(); };
 function playQueue(list, start){ P.auto = false; P.cap = 0; P.queue = list; P.qi = start; loadWork(P.queue[P.qi]); }
 P.audio.addEventListener("playing", () => { clearTimeout(P.watch); status(""); $("#d-play").textContent = "⏸"; });
 P.audio.addEventListener("loadeddata", () => clearTimeout(P.watch));
@@ -2281,12 +2320,12 @@ setInterval(() => { if(P.dirty){ save(); P.dirty = false; } }, 8000);
 $("#d-seek").addEventListener("input", () => { seeking = true; });
 $("#d-seek").addEventListener("change", e => { seeking = false; P.audio.currentTime = e.target.value/1000*(P.audio.duration||0); P.lt = P.audio.currentTime; });
 $("#d-vol").addEventListener("input", e => P.audio.volume = e.target.value);
-$("#d-play").addEventListener("click", () => { P.audio.paused ? P.audio.play().catch(()=>{}) : P.audio.pause(); });
+$("#d-play").addEventListener("click", togglePlay);
 $("#d-prev").addEventListener("click", prevTrack);
 $("#d-next").addEventListener("click", nextTrack);
 $("#d-uq").addEventListener("click", e => { const b = e.target.closest("[data-uqx]"); if(!b) return; e.preventDefault(); UQ.splice(+b.dataset.uqx, 1); saveUQ(); });
 $("#d-uqclear").addEventListener("click", () => { UQ = []; saveUQ(); });
-$("#d-close").addEventListener("click", () => { P.audio.pause(); $("#dock").hidden = true; document.body.classList.remove("playing"); });
+$("#d-close").addEventListener("click", () => { P.audio.pause(); ytStop(); $("#dock").hidden = true; document.body.classList.remove("playing"); });
 $("#d-gym").addEventListener("click", openGym);
 $("#d-list").addEventListener("click", e => { const li = e.target.closest("li"); if(li) loadTrack([...li.parentNode.children].indexOf(li)); });
 
@@ -2326,7 +2365,7 @@ function gymRender(){
   GSTARTS = gymStarts();
   g.innerHTML = `<div class="g-top"><button id="g-x" aria-label="${esc(t('Close gym mode'))}">✕</button><button id="g-sync" class="g-sync">${esc(gymSync())}</button>${"wakeLock" in navigator ? `<label class="g-wake"><input type="checkbox" id="g-wake"${wakePref() ? " checked" : ""}> ${t('keep screen on')}</label>` : ""}</div>`
   + (w ? `<div class="g-now"><div class="g-t">${esc(w.title)}</div><div class="g-s">${esc(cname(w))}${w.year ? " · " + esc(w.year) : ""}</div><div class="g-st">${esc(st)}</div></div>
-    ${nostream ? `<div class="g-pop"><button data-gpop="0">${t('▶ YouTube pop-up')}</button><button data-gpop="1">${t('▶ Spotify pop-up')}</button></div>` : `<div class="g-ctl"><button data-g="prev" aria-label="${esc(t('Previous track'))}">⏮</button><button data-g="play" class="g-play" aria-label="${esc(t('Play or pause'))}">${P.audio.paused ? "▶" : "⏸"}</button><button data-g="next" aria-label="${esc(t('Next track'))}">⏭</button></div>`}
+    ${nostream ? `<div class="g-pop"><button data-gpop="0">${t('▶ YouTube pop-up')}</button><button data-gpop="1">${t('▶ Spotify pop-up')}</button></div>` : `<div class="g-ctl"><button data-g="prev" aria-label="${esc(t('Previous track'))}">⏮</button><button data-g="play" class="g-play" aria-label="${esc(t('Play or pause'))}">${(P.yt ? P.yt.st!==1 : P.audio.paused) ? "▶" : "⏸"}</button><button data-g="next" aria-label="${esc(t('Next track'))}">⏭</button></div>`}
     <button data-g="skip" class="g-skip">${t('Next piece ⏩')}</button>
     <div class="g-marks">${[[1,t('✓ Heard')],[2,t('✎ Studied')],[3,t('♥ Loved')]].map(([n,l]) => `<button data-gs="${n}" class="${r.s>=n ? "on" : ""}">${l}</button>`).join("")}<button data-g="want" class="${r.w && !r.s ? "on" : ""}">${t('☆ Want')}</button></div>
     <div class="g-stars" role="group" aria-label="${esc(t('Rating'))}">${[1,2,3,4,5].map(n => `<button data-gr="${n}" class="${r.r>=n ? "on" : ""}" aria-label="${esc(t.n('{n} star', '{n} stars', n))}">★</button>`).join("")}</div>
@@ -2351,7 +2390,7 @@ $("#gym").addEventListener("click", e => {
   if(b.dataset.gpop && w){ clearTimeout(P.sk); popListen(LINKS(w)[+b.dataset.gpop][1]); markHeard(w.id); gymRender(); return; }
   const g = b.dataset.g;
   if(g==="prev") prevTrack(); else if(g==="next") nextTrack(); else if(g==="skip") nextQueue();
-  else if(g==="play"){ P.audio.paused ? P.audio.play().catch(()=>{}) : P.audio.pause(); }
+  else if(g==="play") togglePlay();
   else if(g==="want" && w) toggleWant(w.id);
   else if(b.dataset.gs && w){ const n = +b.dataset.gs, cur = rec(w.id).s; setRec(w.id, {s: cur===n ? n-1 : n}); }
   else if(b.dataset.gr && w){ const n = +b.dataset.gr; setRec(w.id, {r: rec(w.id).r===n ? 0 : n}); }
@@ -2378,7 +2417,8 @@ document.addEventListener("click", ev => {
   if(more){ const card = more.closest(".comp"); card.classList.toggle("expanded"); const n = card.querySelectorAll(".work").length-6; more.textContent = card.classList.contains("expanded") ? t('Show fewer') : t('+{n} more', {n}); return; }
   const ld = ev.target.closest(".l-done");
   if(ld){ const box = ld.closest(".lesson"), lk = box.dataset.l;
-    (lk in ST.lessons) ? delete ST.lessons[lk] : ST.lessons[lk] = Date.now(); save();
+    if(lk in ST.lessons){ delete ST.lessons[lk]; (ST.unl = ST.unl || {})[lk] = Date.now(); } else ST.lessons[lk] = Date.now();
+    save();
     box.classList.toggle("done", lk in ST.lessons); ld.textContent = (lk in ST.lessons) ? t('✓ Learned') : t('Mark as learned');
     const js = $("#jstats"); if(js) journeyStats(); return; }
 });
